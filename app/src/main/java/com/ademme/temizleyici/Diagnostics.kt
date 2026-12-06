@@ -55,14 +55,17 @@ object Diagnostics {
     }
 
     /** 0-100 arası genel sağlık puanı. */
-    fun score(findings: List<Finding>): Int =
-        (100 - findings.sumOf {
-            when (it.level) {
+    fun score(findings: List<Finding>): Int {
+        var penalty = 0
+        for (f in findings) {
+            penalty += when (f.level) {
                 Level.BAD -> 25
                 Level.WARN -> 10
                 Level.OK -> 0
             }
-        }).coerceAtLeast(0)
+        }
+        return (100 - penalty).coerceAtLeast(0)
+    }
 
     fun run(context: Context): List<Finding> {
         val findings = ArrayList<Finding>()
