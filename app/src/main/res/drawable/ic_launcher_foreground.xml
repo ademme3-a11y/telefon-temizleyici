@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Süpürge -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="35">
+        <!-- sap -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M52,28 A2,2 0 0 1 56,28 V53 H52 Z" />
+        <!-- bilezik -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M47,53 H61 A2,2 0 0 1 63,55 V58 A2,2 0 0 1 61,60 H47 A2,2 0 0 1 45,58 V55 A2,2 0 0 1 47,53 Z" />
+        <!-- kıllar -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M47,60 L50.07,60 L48.07,82 L41,82 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M52.47,60 L55.53,60 L57.53,82 L50.47,82 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M57.93,60 L61,60 L67,82 L59.93,82 Z" />
+    </group>
+    <!-- Parıltılar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M35,34 L36.96,39.04 L42,41 L36.96,42.96 L35,48 L33.04,42.96 L28,41 L33.04,39.04 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M74,71 L75.12,73.88 L78,75 L75.12,76.12 L74,79 L72.88,76.12 L70,75 L72.88,73.88 Z" />
+</vector>

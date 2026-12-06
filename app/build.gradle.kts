@@ -12,13 +12,29 @@ android {
         applicationId = "com.ademme.temizleyici"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        // Her GitHub derlemesinde artar; böylece yeni APK eskisinin üzerine kurulabilir.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 10
+        versionName = "0.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+    }
+
+    // Sabit imza: her derleme aynı anahtarla imzalanır, bu yüzden güncelleme eski sürümün üzerine yüklenir.
+    signingConfigs {
+        create("shared") {
+            storeFile = rootProject.file("signing/temizleyici.p12")
+            storePassword = "temizleyici"
+            keyAlias = "temizleyici"
+            keyPassword = "temizleyici"
+            storeType = "pkcs12"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
 
@@ -43,6 +59,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.foundation:foundation")

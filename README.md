@@ -1,28 +1,26 @@
 # Telefon Temizleyici
 
-Android telefondaki gereksiz dosyaları bulan ve telefonu yavaşlatan nedenleri gösteren kişisel bir uygulama. Kotlin + Jetpack Compose.
+Android telefondaki gereksiz dosyaları bulan ve telefonu yavaşlatan nedenleri gösteren kişisel bir uygulama. Kotlin + Jetpack Compose, açık/koyu tema.
 
 ## Özellikler
 
-**Yavaşlık sekmesi**
-- Depolama doluluğu (boş alan %10'un altındaysa uyarı)
-- RAM durumu, pil sıcaklığı ve pil sağlığı
-- Pil tasarruf modu, eski güvenlik yaması, çok fazla yüklü uygulama
+**Durum**
+- 0-100 arası sağlık puanı ve olası yavaşlık nedenleri (depolama, RAM, pil sıcaklığı ve sağlığı, pil tasarruf modu, eski güvenlik yaması, çok fazla uygulama)
+- **RAM kartına dokununca** arka plandaki uygulamaların işlemleri sonlandırılır ve ölçülen gerçek kazanç gösterilir
+- Depolama kartına dokununca Temizlik ekranı açılır
 
-**Temizlik sekmesi**
-- Kopya dosyalar (SHA-256 ile, her gruptan biri korunur)
-- Büyük dosyalar (100 MB+)
-- Eski APK dosyaları
-- Geçici/log dosyaları ve küçük resim önbellekleri
-- Boş klasörler
+**Temizlik**
+- Depolama dökümü: türe ve klasöre göre, büyükten küçüğe
+- Kopya dosyalar (SHA-256, her gruptan biri korunur), 100 MB+ dosyalar, eski APK'lar, geçici/log dosyaları, boş klasörler. Tüm listeler büyükten küçüğe sıralıdır
+- **Önemli dosyalar kırmızı gösterilir, seçilemez ve silinemez**: belgeler (pdf, doc, xls, ppt…), fotoğraflar (jpg, heic, dng), yedek/anahtar dosyaları (crypt, vcf, keystore…) ve DCIM, Pictures, Movies, Documents, Music, Recordings klasörlerindeki her şey. Koruma silme fonksiyonunda da ayrıca uygulanır
 - Silmeden önce onay ekranı
 
-**Uygulamalar sekmesi**
-- 30 günden uzun süredir açılmayan uygulamalar; dokununca kaldırma ekranı açılır
+**Uygulamalar**
+- 30+ gündür açılmayan uygulamalar, kapladıkları yere göre büyükten küçüğe; dokununca kaldırma ekranı açılır
 
 ## Bilinçli sınırlar
 
-Android 11+ başka uygulamaların önbelleğini ve `Android/data` klasörlerini dışarıdan silmeye izin vermez, arka plan uygulamalarını zorla kapatıp RAM "boşaltmak" da işe yaramaz. Bu uygulama bunları vaat etmez.
+Android 11+ başka uygulamaların önbelleğini ve `Android/data` klasörlerini dışarıdan silmeye izin vermez. RAM temizleme yalnızca arka plan işlemlerini sonlandırır; Android bazılarını kendiliğinden yeniden başlatabilir, bu yüzden kazanç değişkendir ve her seferinde ölçülerek gösterilir.
 
 ## APK nasıl alınır
 
@@ -32,6 +30,12 @@ Her `main` push'unda GitHub Actions APK'yı derler.
 2. **Actions** sekmesinde son çalışmadan `telefon-temizleyici-apk` artifact'ını indir.
 
 Kurarken "bilinmeyen kaynaklardan yükleme" izni istenebilir. İlk açılışta **tüm dosyalara erişim** ve (Uygulamalar sekmesi için) **kullanım erişimi** izinlerini ver.
+
+## Güncelleme (eski sürümün üzerine kurulum)
+
+Her derleme `signing/temizleyici.p12` ile aynı anahtarla imzalanır ve sürüm numarası her derlemede artar. Bu yüzden yeni APK, eskisini silmeden üzerine kurulur ve izinler/ayarlar korunur.
+
+Bu anahtar depoda durduğu için **depoyu private tut**. Anahtarı değiştirirsen uygulamayı bir kez kaldırıp yeniden kurman gerekir.
 
 ## Yerel derleme
 

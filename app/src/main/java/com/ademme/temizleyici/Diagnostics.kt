@@ -2,6 +2,7 @@ package com.ademme.temizleyici
 
 import android.app.ActivityManager
 import android.app.AppOpsManager
+import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -13,6 +14,7 @@ import android.os.Environment
 import android.os.PowerManager
 import android.os.Process
 import android.os.StatFs
+import android.os.storage.StorageManager
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -21,11 +23,22 @@ enum class Level { OK, WARN, BAD }
 
 data class Finding(val title: String, val detail: String, val level: Level)
 
-data class UnusedApp(val label: String, val packageName: String, val daysUnused: Long?)
+data class UnusedApp(
+    val label: String,
+    val packageName: String,
+    val daysUnused: Long?,
+    val sizeBytes: Long,
+)
 
 data class StorageInfo(val total: Long, val free: Long) {
     val used: Long get() = total - free
     val freeFraction: Float get() = if (total == 0L) 0f else free.toFloat() / total
+    val usedFraction: Float get() = 1f - freeFraction
+}
+
+data class MemoryStat(val total: Long, val available: Long) {
+    val used: Long get() = total - available
+    val usedFraction: Float get() = if (total == 0L) 0f else used.toFloat() / total
 }
 
 object Diagnostics {
@@ -34,6 +47,22 @@ object Diagnostics {
         val stat = StatFs(Environment.getDataDirectory().path)
         return StorageInfo(stat.totalBytes, stat.availableBytes)
     }
+
+    fun memory(context: Context): MemoryStat {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val info = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        return MemoryStat(info.totalMem, info.availMem)
+    }
+
+    /** 0-100 arası genel sağlık puanı. */
+    fun score(findings: List<Finding>): Int =
+        (100 - findings.sumOf {
+            when (it.level) {
+                Level.BAD -> 25
+                Level.WARN -> 10
+                Level.OK -> 0
+            }
+        }).coerceAtLeast(0)
 
     fun run(context: Context): List<Finding> {
         val findings = ArrayList<Finding>()
@@ -130,7 +159,7 @@ object Diagnostics {
         return findings
     }
 
-    private fun installedUserApps(context: Context): List<ApplicationInfo> =
+    fun installedUserApps(context: Context): List<ApplicationInfo> =
         context.packageManager.getInstalledApplications(0).filter {
             (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 && it.packageName != context.packageName
         }
@@ -145,7 +174,15 @@ object Diagnostics {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    /** Son [days] günde hiç açılmayan kullanıcı uygulamaları; en uzun süredir kullanılmayan başta. */
+    private fun appSize(context: Context, packageName: String): Long = try {
+        val ssm = context.getSystemService(Context.STORAGE_STATS_SERVICE) as StorageStatsManager
+        val st = ssm.queryStatsForPackage(StorageManager.UUID_DEFAULT, packageName, Process.myUserHandle())
+        st.appBytes + st.dataBytes + st.cacheBytes
+    } catch (e: Exception) {
+        0L
+    }
+
+    /** Son [days] günde hiç açılmayan kullanıcı uygulamaları; en çok yer kaplayan başta. */
     fun unusedApps(context: Context, days: Int = 30): List<UnusedApp> {
         if (!hasUsageAccess(context)) return emptyList()
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -166,8 +203,9 @@ object Diagnostics {
                     label = app.loadLabel(pmgr).toString(),
                     packageName = app.packageName,
                     daysUnused = if (last == 0L) null else TimeUnit.MILLISECONDS.toDays(now - last),
+                    sizeBytes = appSize(context, app.packageName),
                 )
             }
-            .sortedByDescending { it.daysUnused ?: Long.MAX_VALUE }
+            .sortedByDescending { it.sizeBytes }
     }
 }
